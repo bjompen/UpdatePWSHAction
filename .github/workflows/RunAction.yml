@@ -11,13 +11,23 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v3
-      - shell: pwsh
+      - id: initial_version
+        shell: pwsh
         run: |
           $PSVersionTable
+          "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
       - uses: bjompen/UpdatePWSHAction@v1.1.1
       - shell: pwsh
+        env:
+          INITIAL_VERSION: ${{ steps.initial_version.outputs.version }}
         run: |
           $PSVersionTable
+          if ([string]::IsNullOrWhiteSpace($env:INITIAL_VERSION)) {
+            throw 'The initial PowerShell version was not captured.'
+          }
+          if ($PSVersionTable.PSVersion.ToString() -eq $env:INITIAL_VERSION) {
+            throw "PowerShell version did not change from $env:INITIAL_VERSION."
+          }
   TestPreview:
     strategy:
       matrix:
@@ -25,16 +35,28 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v3
-      - shell: pwsh
+      - id: initial_version
+        shell: pwsh
         run: |
           $PSVersionTable
+          "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
       - uses: bjompen/UpdatePWSHAction@v1.1.1
         with:
           ReleaseVersion: 'Preview'
       - shell: pwsh
+        env:
+          INITIAL_VERSION: ${{ steps.initial_version.outputs.version }}
         run: |
           $PSVersionTable
+          if ([string]::IsNullOrWhiteSpace($env:INITIAL_VERSION)) {
+            throw 'The initial PowerShell version was not captured.'
+          }
+          if ($PSVersionTable.PSVersion.ToString() -eq $env:INITIAL_VERSION) {
+            throw "PowerShell version did not change from $env:INITIAL_VERSION."
+          }
   TestFixed:
+    env:
+      FIXED_VERSION: '7.6.0'
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
@@ -46,13 +68,16 @@ jobs:
           $PSVersionTable
       - uses: bjompen/UpdatePWSHAction@v1.1.1
         with:
-          FixedVersion: '7.6.0'
+          FixedVersion: ${{ env.FIXED_VERSION }}
       - shell: pwsh
         run: |
           $PSVersionTable
+          $actualVersion = $PSVersionTable.PSVersion.ToString()
+          if ($actualVersion -ne $env:FIXED_VERSION) {
+            throw "Expected PowerShell $env:FIXED_VERSION, but found $actualVersion."
+          }
         
   TestFail:
-    continue-on-error: true
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
@@ -63,6 +88,12 @@ jobs:
         run: |
           $PSVersionTable
       - uses: bjompen/UpdatePWSHAction@v1.1.1
+        id: invalid_version
+        continue-on-error: true
         with:
           FixedVersion: '666.666.666'
+      - name: Verify the action failed
+        if: ${{ always() && steps.invalid_version.outcome != 'failure' }}
+        shell: pwsh
+        run: throw 'Expected the action to fail for an invalid PowerShell version.'
         
