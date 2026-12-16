@@ -46,6 +46,8 @@ This will install version 7.1.0 of PowerShell.
 
 ### Azure DevOps
 
+The task requires an Azure Pipelines agent version 4.265.1 or later with the Node.js 24 task runner.
+
 Go to the [Azure DevOps Marketplace](https://marketplace.visualstudio.com/azuredevops) and search, or go to [my publisher page](https://marketplace.visualstudio.com/publishers/Bjompen) and find it there.
 
 Add it to your pipeline using the snippet

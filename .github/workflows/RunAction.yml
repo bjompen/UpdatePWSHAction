@@ -16,7 +16,7 @@ jobs:
         run: |
           $PSVersionTable
           "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
-      - uses: bjompen/UpdatePWSHAction@v1.1.1
+      - uses: bjompen/UpdatePWSHAction@v1.1.2
       - id: final_version
         if: ${{ always() }}
         shell: pwsh
@@ -54,7 +54,7 @@ jobs:
         run: |
           $PSVersionTable
           "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
-      - uses: bjompen/UpdatePWSHAction@v1.1.1
+      - uses: bjompen/UpdatePWSHAction@v1.1.2
         with:
           ReleaseVersion: 'Preview'
       - id: final_version
@@ -96,7 +96,7 @@ jobs:
         run: |
           $PSVersionTable
           "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
-      - uses: bjompen/UpdatePWSHAction@v1.1.1
+      - uses: bjompen/UpdatePWSHAction@v1.1.2
         with:
           FixedVersion: ${{ env.FIXED_VERSION }}
       - id: final_version
@@ -133,7 +133,7 @@ jobs:
         run: |
           $PSVersionTable
           "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
-      - uses: bjompen/UpdatePWSHAction@v1.1.1
+      - uses: bjompen/UpdatePWSHAction@v1.1.2
         id: invalid_version
         continue-on-error: true
         with:

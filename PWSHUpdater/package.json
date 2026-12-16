@@ -14,9 +14,9 @@
   },
   "devDependencies": {
     "@types/mocha": "^10.0.1",
-    "@types/node": "^20.5.0",
+    "@types/node": "^24.19.5",
     "@types/q": "^1.5.5",
     "sync-request": "^6.1.0",
-    "typescript": "^6.0.2"
+    "typescript": "^7.0.2"
   }
 }
