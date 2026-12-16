@@ -10,7 +10,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "azure-pipelines-task-lib": "^5.2.8"
+    "azure-pipelines-task-lib": "^5.283.3"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.1",
