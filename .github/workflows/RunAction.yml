@@ -17,17 +17,31 @@ jobs:
           $PSVersionTable
           "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
       - uses: bjompen/UpdatePWSHAction@v1.1.1
-      - shell: pwsh
+      - id: final_version
+        if: ${{ always() }}
+        shell: pwsh
         env:
           INITIAL_VERSION: ${{ steps.initial_version.outputs.version }}
         run: |
           $PSVersionTable
+          "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
           if ([string]::IsNullOrWhiteSpace($env:INITIAL_VERSION)) {
             throw 'The initial PowerShell version was not captured.'
           }
           if ($PSVersionTable.PSVersion.ToString() -eq $env:INITIAL_VERSION) {
             throw "PowerShell version did not change from $env:INITIAL_VERSION."
           }
+      - name: summary
+        if: ${{ always() }}
+        shell: pwsh
+        env:
+          TEST_RESULT: ${{ job.status == 'success' && 'successful' || 'failed' }}
+          INITIAL_VERSION: ${{ steps.initial_version.outputs.version }}
+          FINAL_VERSION: ${{ steps.final_version.outputs.version }}
+        run: |
+          $initialVersion = if ($env:INITIAL_VERSION) { $env:INITIAL_VERSION } else { 'unavailable' }
+          $finalVersion = if ($env:FINAL_VERSION) { $env:FINAL_VERSION } else { 'unavailable' }
+          "Test $($env:TEST_RESULT). Initial PowerShell version: $initialVersion, Version after task run: $finalVersion"
   TestPreview:
     strategy:
       matrix:
@@ -43,17 +57,31 @@ jobs:
       - uses: bjompen/UpdatePWSHAction@v1.1.1
         with:
           ReleaseVersion: 'Preview'
-      - shell: pwsh
+      - id: final_version
+        if: ${{ always() }}
+        shell: pwsh
         env:
           INITIAL_VERSION: ${{ steps.initial_version.outputs.version }}
         run: |
           $PSVersionTable
+          "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
           if ([string]::IsNullOrWhiteSpace($env:INITIAL_VERSION)) {
             throw 'The initial PowerShell version was not captured.'
           }
           if ($PSVersionTable.PSVersion.ToString() -eq $env:INITIAL_VERSION) {
             throw "PowerShell version did not change from $env:INITIAL_VERSION."
           }
+      - name: summary
+        if: ${{ always() }}
+        shell: pwsh
+        env:
+          TEST_RESULT: ${{ job.status == 'success' && 'successful' || 'failed' }}
+          INITIAL_VERSION: ${{ steps.initial_version.outputs.version }}
+          FINAL_VERSION: ${{ steps.final_version.outputs.version }}
+        run: |
+          $initialVersion = if ($env:INITIAL_VERSION) { $env:INITIAL_VERSION } else { 'unavailable' }
+          $finalVersion = if ($env:FINAL_VERSION) { $env:FINAL_VERSION } else { 'unavailable' }
+          "Test $($env:TEST_RESULT). Initial PowerShell version: $initialVersion, Version after task run: $finalVersion"
   TestFixed:
     env:
       FIXED_VERSION: '7.6.0'
@@ -63,19 +91,35 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v3
-      - shell: pwsh
+      - id: initial_version
+        shell: pwsh
         run: |
           $PSVersionTable
+          "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
       - uses: bjompen/UpdatePWSHAction@v1.1.1
         with:
           FixedVersion: ${{ env.FIXED_VERSION }}
-      - shell: pwsh
+      - id: final_version
+        if: ${{ always() }}
+        shell: pwsh
         run: |
           $PSVersionTable
+          "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
           $actualVersion = $PSVersionTable.PSVersion.ToString()
           if ($actualVersion -ne $env:FIXED_VERSION) {
             throw "Expected PowerShell $env:FIXED_VERSION, but found $actualVersion."
           }
+      - name: summary
+        if: ${{ always() }}
+        shell: pwsh
+        env:
+          TEST_RESULT: ${{ job.status == 'success' && 'successful' || 'failed' }}
+          INITIAL_VERSION: ${{ steps.initial_version.outputs.version }}
+          FINAL_VERSION: ${{ steps.final_version.outputs.version }}
+        run: |
+          $initialVersion = if ($env:INITIAL_VERSION) { $env:INITIAL_VERSION } else { 'unavailable' }
+          $finalVersion = if ($env:FINAL_VERSION) { $env:FINAL_VERSION } else { 'unavailable' }
+          "Test $($env:TEST_RESULT). Initial PowerShell version: $initialVersion, Version after task run: $finalVersion"
         
   TestFail:
     strategy:
@@ -84,16 +128,35 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v3
-      - shell: pwsh
+      - id: initial_version
+        shell: pwsh
         run: |
           $PSVersionTable
+          "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
       - uses: bjompen/UpdatePWSHAction@v1.1.1
         id: invalid_version
         continue-on-error: true
         with:
           FixedVersion: '666.666.666'
+      - id: final_version
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          $PSVersionTable
+          "version=$($PSVersionTable.PSVersion)" >> $env:GITHUB_OUTPUT
       - name: Verify the action failed
         if: ${{ always() && steps.invalid_version.outcome != 'failure' }}
         shell: pwsh
         run: throw 'Expected the action to fail for an invalid PowerShell version.'
+      - name: summary
+        if: ${{ always() }}
+        shell: pwsh
+        env:
+          TEST_RESULT: ${{ job.status == 'success' && 'successful' || 'failed' }}
+          INITIAL_VERSION: ${{ steps.initial_version.outputs.version }}
+          FINAL_VERSION: ${{ steps.final_version.outputs.version }}
+        run: |
+          $initialVersion = if ($env:INITIAL_VERSION) { $env:INITIAL_VERSION } else { 'unavailable' }
+          $finalVersion = if ($env:FINAL_VERSION) { $env:FINAL_VERSION } else { 'unavailable' }
+          "Test $($env:TEST_RESULT). Initial PowerShell version: $initialVersion, Version after task run: $finalVersion"
         
